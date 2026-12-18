@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Convite de Formatura | Vitória Nascimento Menezes — Odontologia</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Tipografia elegante e sofisticada -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            marsala: {
+              DEFAULT: '#6B2433',
+              dark: '#4A1520',
+              deeper: '#360D16',
+              light: '#8B3A4B',
+              soft: '#A86170',
+              mist: '#F4ECEE',
+            },
+            pearl: {
+              DEFAULT: '#FAF7F5',
+              warm: '#F3EDE8',
+              cream: '#ECE4DC',
+              border: '#DFD2C8',
+            },
+            champagne: '#C8A986',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            script: ['"Alex Brush"', 'cursive'],
+            sans: ['"Montserrat"', 'sans-serif'],
+          },
+          boxShadow: {
+            'invite': '0 20px 60px -15px rgba(74, 21, 32, 0.16)',
+            'wax': '0 8px 20px rgba(54, 13, 22, 0.45), inset 0 2px 4px rgba(255,255,255,0.22)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Textura delicada de papel algodão / off-white perolado */
+    .paper-texture {
+      background-color: #FAF7F5;
+      background-image:
+        radial-gradient(rgba(107, 36, 51, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(200, 169, 134, 0.04) 1px, transparent 0),
+        linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(243,237,232,0.55) 100%);
+      background-size: 28px 28px, 18px 18px, 100% 100%;
+      background-position: 0 0, 9px 9px, 0 0;
+    }
+
+    /* Textura acetinada marsala para o envelope */
+    .marsala-texture {
+      background-color: #5C1D2A;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(168, 97, 112, 0.18), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(54, 13, 22, 0.45), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px);
+    }
+
+    /* Animações da capa do envelope */
+    #envelope-overlay {
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    }
+    #envelope-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      perspective: 1200px;
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s ease 0.45s;
+    }
+    .envelope-wrapper.opening .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 5;
+    }
+
+    .envelope-seal {
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+    .envelope-wrapper.opening .envelope-seal {
+      transform: translate(-50%, -50%) scale(0.6);
+      opacity: 0;
+    }
+
+    .envelope-card-preview {
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+    }
+    .envelope-wrapper.opening .envelope-card-preview {
+      transform: translateY(-48%);
+    }
+
+    /* Animações suaves de aparição ao rolar */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Pulso suave no selo do envelope */
+    @keyframes gentlePulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.05); }
+    }
+    .seal-pulse {
+      animation: gentlePulse 2.8s ease-in-out infinite;
+    }
+    .envelope-wrapper.opening .seal-pulse {
+      animation: none;
+    }
+
+    /* Moldura dupla delicada */
+    .double-frame {
+      position: relative;
+    }
+    .double-frame::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(107, 36, 51, 0.18);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="paper-texture text-marsala-deeper font-sans antialiased overflow-x-hidden">
+
+  <!-- =========================================================
+       CAPA INTERATIVA DE ENVELOPE (TELA INICIAL)
+  ========================================================== -->
+  <div id="envelope-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 paper-texture">
+    <!-- Decoração de fundo sutil -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-marsala/5 blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-champagne/15 blur-3xl"></div>
+    </div>
+
+    <p class="font-serif italic text-marsala text-lg sm:text-xl mb-6 tracking-wide text-center">
+      Você recebeu um convite especial
+    </p>
+
+    <!-- Envelope Interativo -->
+    <div id="envelope" class="envelope-wrapper relative w-full max-w-[360px] sm:max-w-[430px] aspect-[1.45/1] cursor-pointer select-none group" role="button" tabindex="0" aria-label="Abrir convite de formatura">
+      <!-- Sombra projetada -->
+      <div class="absolute -inset-2 bg-marsala-deeper/20 blur-xl rounded-lg translate-y-4"></div>
+
+      <!-- Parte traseira do envelope -->
+      <div class="relative w-full h-full marsala-texture rounded-md overflow-hidden shadow-2xl border border-marsala-light/30">
+        
+        <!-- Cartão interno espiando -->
+        <div class="envelope-card-preview absolute inset-x-4 top-4 bottom-3 bg-pearl rounded-sm shadow-inner border border-champagne/40 flex flex-col items-center justify-center text-center px-4 z-10">
+          <p class="font-serif uppercase tracking-[0.25em] text-[10px] text-marsala-light mb-1">Formatura em Odontologia</p>
+          <h2 class="font-script text-3xl sm:text-4xl text-marsala leading-none">Vitória Menezes</h2>
+          <p class="font-serif text-xs text-marsala-dark/70 mt-1">15 de janeiro de 2027</p>
+        </div>
+
+        <!-- Fitas decorativas laterais do envelope -->
+        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-3 bg-marsala-dark/60 z-10 pointer-events-none"></div>
+
+        <!-- Abas inferiores e laterais (SVG preciso) -->
+        <svg class="absolute inset-0 w-full h-full z-20 pointer-events-none" viewBox="0 0 400 276" preserveAspectRatio="none">
+          <!-- Aba esquerda -->
+          <polygon points="0,0 205,148 0,276" fill="#63202E" />
+          <!-- Aba direita -->
+          <polygon points="400,0 195,148 400,276" fill="#5E1D2B" />
+          <!-- Aba inferior -->
+          <polygon points="0,276 200,130 400,276" fill="#6B2433" />
+          <!-- Linha sutil dourada/champagne na borda -->
+          <polyline points="0,276 200,130 400,276" fill="none" stroke="rgba(200,169,134,0.38)" stroke-width="1.2" />
+        </svg>
+
+        <!-- Aba superior que abre (rotaciona em 3D) -->
+        <div class="envelope-flap absolute inset-x-0 top-0 h-[58%] z-30 pointer-events-none">
+          <svg class="w-full h-full drop-shadow-md" viewBox="0 0 400 160" preserveAspectRatio="none">
+            <polygon points="0,0 400,0 200,158" fill="#742737" />
+            <polyline points="0,0 200,158 400,0" fill="none" stroke="rgba(200,169,134,0.48)" stroke-width="1.5" />
+          </svg>
+        </div>
+
+        <!-- Laço e Selo de Cera Marsala com Capelo -->
+        <div class="envelope-seal seal-pulse absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 z-40 flex flex-col items-center">
+          <!-- Laço marsala sutil atrás do selo -->
+          <svg class="w-28 h-16 -mb-11 pointer-events-none drop-shadow" viewBox="0 0 120 60" fill="none">
+            <path d="M60 30 C42 10, 14 8, 12 24 C10 38, 36 42, 60 30 Z" fill="#4A1520" stroke="#C8A986" stroke-width="0.6"/>
+            <path d="M60 30 C78 10, 106 8, 108 24 C110 38, 84 42, 60 30 Z" fill="#4A1520" stroke="#C8A986" stroke-width="0.6"/>
+            <path d="M55 32 L38 56 L47 52 L58 35" fill="#5C1D2A"/>
+            <path d="M65 32 L82 56 L73 52 L62 35" fill="#5C1D2A"/>
+          </svg>
+
+          <!-- Selo circular -->
+          <div class="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-gradient-to-br from-marsala-light via-marsala to-marsala-deeper shadow-wax border-2 border-champagne/60 flex items-center justify-center group-hover:brightness-110 transition">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-champagne/40 flex flex-col items-center justify-center text-pearl">
+              <!-- Ícone de Capelo (Chapéu de Formatura) -->
+              <svg class="w-6 h-6 text-pearl" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+                <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" opacity="0.9"/>
+              </svg>
+              <span class="font-serif text-[8px] tracking-[0.2em] leading-none mt-0.5 text-champagne">VM</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Instrução para tocar -->
+    <button id="open-envelope-btn" class="mt-9 inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-marsala font-medium hover:text-marsala-dark transition group">
+      <span class="w-6 h-px bg-marsala/40 group-hover:w-8 transition-all"></span>
+      Toque no selo para abrir
+      <span class="w-6 h-px bg-marsala/40 group-hover:w-8 transition-all"></span>
+    </button>
+  </div>
+
+
+  <!-- =========================================================
+       CONTEÚDO PRINCIPAL DO CONVITE
+  ========================================================== -->
+  <main id="invite-content" class="min-h-screen py-6 px-3 sm:py-12 sm:px-6">
+    <article class="max-w-[780px] mx-auto bg-pearl/95 rounded-2xl shadow-invite border border-pearl-border double-frame overflow-hidden">
+
+      <!-- Barra superior decorativa marsala -->
+      <div class="h-2.5 w-full bg-gradient-to-r from-marsala-dark via-marsala to-marsala-dark"></div>
+
+      <!-- ============================
+           1. CABEÇALHO & CAPELO + LAÇO
+      ============================= -->
+      <header class="relative px-6 pt-12 pb-10 sm:px-14 sm:pt-16 text-center">
+        <!-- Cantoneiras ornamentais sutis -->
+        <div class="pointer-events-none absolute top-6 left-6 w-12 h-12 border-t border-l border-marsala/25"></div>
+        <div class="pointer-events-none absolute top-6 right-6 w-12 h-12 border-t border-r border-marsala/25"></div>
+
+        <!-- Ilustração decorativa: Capelo de Formatura em Marsala -->
+        <div class="flex flex-col items-center justify-center mb-5 reveal">
+          <div class="relative inline-flex items-center justify-center mb-3">
+            <!-- Capelo Marsala SVG -->
+            <svg class="w-20 h-14 sm:w-24 sm:h-16 drop-shadow-sm" viewBox="0 0 120 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Topo do capelo -->
+              <polygon points="60,8 112,27 60,46 8,27" fill="#6B2433" stroke="#4A1520" stroke-width="1"/>
+              <!-- Brilho sutil -->
+              <polygon points="60,11 104,27 60,43 16,27" fill="none" stroke="rgba(200,169,134,0.45)" stroke-width="0.9"/>
+              <!-- Base do capelo -->
+              <path d="M29,36 L29,55 C29,55 42,64 60,64 C78,64 91,55 91,55 L91,36 L60,47 Z" fill="#4A1520"/>
+              <!-- Cordão / Tassel -->
+              <circle cx="60" cy="27" r="3" fill="#C8A986"/>
+              <path d="M60,27 L98,38 L98,57" stroke="#C8A986" stroke-width="2" stroke-linecap="round"/>
+              <path d="M94,57 L102,57 L103,69 L93,69 Z" fill="#C8A986"/>
+            </svg>
+          </div>
+
+          <p class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.35em] text-marsala-light font-medium">
+            Formatura em Odontologia
+          </p>
+        </div>
+
+        <!-- Nome em destaque -->
+        <div class="reveal">
+          <p class="font-serif italic text-lg sm:text-xl text-marsala-dark/75 mb-1">
+            Com a bênção de Deus e de sua família,
+          </p>
+          <h1 class="font-script text-5xl sm:text-7xl text-marsala leading-tight px-2">
+            Vitória Nascimento Menezes
+          </h1>
+          <p class="font-serif uppercase tracking-[0.22em] text-xs sm:text-sm text-marsala-dark mt-3 font-semibold">
+            Odontologia &bull; Faculdade Soberana
+          </p>
+          <p class="font-serif italic text-base sm:text-lg text-marsala-dark/80 mt-4 max-w-md mx-auto">
+            convida você para celebrar a realização de um grande sonho.
+          </p>
+        </div>
+
+        <!-- Divisor com laço marsala minimalista -->
+        <div class="flex items-center justify-center gap-4 my-8 reveal">
+          <span class="h-px w-16 sm:w-28 bg-gradient-to-r from-transparent to-marsala/35"></span>
+          <svg class="w-12 h-7 text-marsala" viewBox="0 0 80 44" fill="none">
+            <path d="M40 21 C28 6, 6 6, 5 18 C4 28, 22 30, 40 21 Z" fill="currentColor" opacity="0.9"/>
+            <path d="M40 21 C52 6, 74 6, 75 18 C76 28, 58 30, 40 21 Z" fill="currentColor" opacity="0.9"/>
+            <path d="M36 22 L24 41 L32 37 L40 25" fill="#4A1520"/>
+            <path d="M44 22 L56 41 L48 37 L40 25" fill="#4A1520"/>
+            <circle cx="40" cy="21" r="4" fill="#C8A986"/>
+          </svg>
+          <span class="h-px w-16 sm:w-28 bg-gradient-to-l from-transparent to-marsala/35"></span>
+        </div>
+
+        <!-- Espaço para Fotografia da Formanda -->
+        <div class="reveal flex flex-col items-center">
+          <div class="relative p-2.5 sm:p-3 rounded-t-full rounded-b-2xl bg-gradient-to-b from-champagne/40 via-pearl-cream to-marsala/15 shadow-md border border-marsala/20 max-w-[270px] sm:max-w-[300px] w-full">
+            <div class="relative aspect-[3/4] w-full rounded-t-full rounded-b-xl overflow-hidden bg-pearl-warm border border-marsala/25 flex items-center justify-center">
+              <!-- A foto será carregada de foto-vitoria.jpg na mesma pasta -->
+              <img
+                id="graduate-photo"
+                src="foto-vitoria.jpg"
+                alt="Vitória Nascimento Menezes — Formanda em Odontologia"
+                class="w-full h-full object-cover object-top"
+                onerror="this.classList.add('hidden'); document.getElementById('photo-placeholder').classList.remove('hidden');"
+              />
+              <!-- Placeholder elegante caso a foto ainda não esteja na pasta -->
+              <div id="photo-placeholder" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-marsala-mist/80">
+                <i data-lucide="camera" class="w-8 h-8 text-marsala/60 mb-3"></i>
+                <p class="font-serif text-lg text-marsala font-medium">Sua Foto Aqui</p>
+                <p class="font-sans text-[11px] text-marsala-dark/70 mt-1 leading-relaxed">
+                  Salve sua foto na mesma pasta deste arquivo com o nome<br/>
+                  <strong class="text-marsala font-semibold">foto-vitoria.jpg</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- Pequeno símbolo de Odontologia (dente estilizado minimalista) -->
+          <div class="mt-4 inline-flex items-center gap-2 text-marsala/80 font-serif italic text-sm">
+            <svg class="w-4 h-4 text-marsala" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5.5c-1.5-1.5-4.5-2-6.5 0-2 2-1.5 5.5-.5 8 .8 2 1.2 6.5 2.8 6.5 1.2 0 1.8-3.2 2.4-4.5.4-.9 1.2-1.2 1.8-1.2s1.4.3 1.8 1.2c.6 1.3 1.2 4.5 2.4 4.5 1.6 0 2-4.5 2.8-6.5 1-2.5 1.5-6-.5-8-2-2-5-1.5-6.5 0z"/>
+            </svg>
+            <span>Cirurgiã-Dentista &bull; Turma 2027</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ============================
+           2. MENSAGEM DE AGRADECIMENTO
+      ============================= -->
+      <section class="px-6 py-10 sm:px-16 sm:py-12 text-center bg-pearl-warm/65 border-y border-pearl-border/80 reveal">
+        <i data-lucide="quote" class="w-7 h-7 text-marsala/35 mx-auto mb-4"></i>
+        <h2 class="font-serif uppercase tracking-[0.28em] text-xs text-marsala font-semibold mb-6">
+          Agradecimento
+        </h2>
+        <div class="font-serif text-[19px] sm:text-[21px] leading-[1.75] text-marsala-deeper/90 space-y-5 max-w-xl mx-auto">
+          <p>
+            É com o coração cheio de gratidão que encerro um dos ciclos mais desafiadores e transformadores da minha vida. Foram anos de aprendizados, renúncias, desafios e superações que me fizeram crescer como pessoa e profissional.
+          </p>
+          <p>
+            Agradeço a Deus, por me sustentar, renovar minhas forças e conduzir cada passo desta caminhada. À minha família, minha base e meu porto seguro, e a todos que estiveram ao meu lado, minha eterna gratidão por cada oração, apoio, ensinamento e incentivo.
+          </p>
+          <p class="italic text-marsala font-medium">
+            Hoje, celebro não apenas a realização de um sonho, mas todos que fizeram parte dessa história.
+          </p>
+        </div>
+        <p class="font-script text-3xl text-marsala mt-6">Vitória</p>
+      </section>
+
+      <!-- ============================
+           2.1 GALERIA DUPLA: INFANTIL & ATUAL
+      ============================= -->
+      <section class="px-6 py-10 sm:px-14 text-center bg-pearl/95 border-b border-pearl-border/70 reveal">
+        <p class="font-sans text-[10px] uppercase tracking-[0.35em] text-marsala-light font-medium">
+          O Sonho Que Cresceu
+        </p>
+        <h2 class="font-script text-4xl sm:text-5xl text-marsala mt-1 mb-7">
+          Do Começo ao Grande Dia
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 max-w-2xl mx-auto">
+          <!-- Foto 1: Formatura Infantil -->
+          <div class="flex flex-col items-center">
+            <div class="relative p-2.5 rounded-2xl bg-gradient-to-b from-champagne/35 via-pearl-cream to-marsala/15 shadow-md border border-marsala/20 w-full max-w-[260px]">
+              <div class="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-pearl-warm border border-marsala/25 flex items-center justify-center">
+                <img
+                  id="child-photo"
+                  src="foto-infantil.jpg"
+                  alt="Vitória na formatura infantil"
+                  class="w-full h-full object-cover object-top"
+                  onerror="this.classList.add('hidden'); document.getElementById('child-photo-placeholder').classList.remove('hidden');"
+                />
+                <div id="child-photo-placeholder" class="hidden absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-marsala-mist/80">
+                  <i data-lucide="camera" class="w-7 h-7 text-marsala/60 mb-2"></i>
+                  <p class="font-serif text-base text-marsala font-medium">Formatura Infantil</p>
+                  <p class="font-sans text-[10px] text-marsala-dark/70 mt-1 leading-relaxed">
+                    Salve na mesma pasta como<br/>
+                    <strong class="text-marsala font-semibold">foto-infantil.jpg</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <p class="font-serif italic text-base text-marsala-dark mt-3">Formatura Infantil</p>
+          </div>
+
+          <!-- Foto 2: Formatura Atual -->
+          <div class="flex flex-col items-center">
+            <div class="relative p-2.5 rounded-2xl bg-gradient-to-b from-champagne/35 via-pearl-cream to-marsala/15 shadow-md border border-marsala/20 w-full max-w-[260px]">
+              <div class="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-pearl-warm border border-marsala/25 flex items-center justify-center">
+                <img
+                  id="current-grad-photo"
+                  src="foto-formatura-atual.jpg"
+                  alt="Vitória na formatura em Odontologia"
+                  class="w-full h-full object-cover object-top"
+                  onerror="this.classList.add('hidden'); document.getElementById('current-grad-photo-placeholder').classList.remove('hidden');"
+                />
+                <div id="current-grad-photo-placeholder" class="hidden absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-marsala-mist/80">
+                  <i data-lucide="camera" class="w-7 h-7 text-marsala/60 mb-2"></i>
+                  <p class="font-serif text-base text-marsala font-medium">Formatura Atual</p>
+                  <p class="font-sans text-[10px] text-marsala-dark/70 mt-1 leading-relaxed">
+                    Salve na mesma pasta como<br/>
+                    <strong class="text-marsala font-semibold">foto-formatura-atual.jpg</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <p class="font-serif italic text-base text-marsala-dark mt-3">Formatura em Odontologia</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================
+           3. CONTAGEM REGRESSIVA
+      ============================= -->
+      <section class="px-6 py-10 sm:px-14 text-center reveal">
+        <p class="font-sans text-[10px] uppercase tracking-[0.3em] text-marsala-light font-medium mb-5">
+          Contagem Regressiva para o Grande Dia
+        </p>
+        <div id="countdown" class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
+          <div class="bg-pearl-warm border border-pearl-border rounded-xl py-3.5 px-2 shadow-sm">
+            <span id="cd-days" class="block font-serif text-3xl sm:text-4xl font-semibold text-marsala leading-none">--</span>
+            <span class="block text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-marsala-dark/70 mt-1.5">Dias</span>
+          </div>
+          <div class="bg-pearl-warm border border-pearl-border rounded-xl py-3.5 px-2 shadow-sm">
+            <span id="cd-hours" class="block font-serif text-3xl sm:text-4xl font-semibold text-marsala leading-none">--</span>
+            <span class="block text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-marsala-dark/70 mt-1.5">Horas</span>
+          </div>
+          <div class="bg-pearl-warm border border-pearl-border rounded-xl py-3.5 px-2 shadow-sm">
+            <span id="cd-mins" class="block font-serif text-3xl sm:text-4xl font-semibold text-marsala leading-none">--</span>
+            <span class="block text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-marsala-dark/70 mt-1.5">Min</span>
+          </div>
+          <div class="bg-pearl-warm border border-pearl-border rounded-xl py-3.5 px-2 shadow-sm">
+            <span id="cd-secs" class="block font-serif text-3xl sm:text-4xl font-semibold text-marsala leading-none">--</span>
+            <span class="block text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-marsala-dark/70 mt-1.5">Seg</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================
+           4. PROGRAMAÇÃO DOS EVENTOS
+      ============================= -->
+      <section class="px-5 py-6 sm:px-12 sm:py-8 space-y-8">
+        <div class="text-center reveal">
+          <p class="font-sans text-[10px] uppercase tracking-[0.35em] text-marsala-light font-medium">Programação</p>
+          <h2 class="font-script text-4xl sm:text-5xl text-marsala mt-1">Onde &amp; Quando</h2>
+        </div>
+
+        <!-- CARD 1: COLAÇÃO DE GRAU -->
+        <div class="reveal relative bg-white/80 rounded-2xl border border-marsala/20 p-6 sm:p-9 shadow-sm">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-12 h-12 rounded-full bg-marsala text-pearl flex items-center justify-center mb-4 shadow">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <p class="font-sans text-[10px] uppercase tracking-[0.3em] text-marsala-light font-semibold">Cerimônia Oficial</p>
+            <h3 class="font-serif text-3xl sm:text-4xl text-marsala font-semibold mt-1">Colação de Grau em Odontologia</h3>
+
+            <div class="w-16 h-px bg-champagne/70 my-5"></div>
+
+            <!-- Detalhes Data / Hora / Local -->
+            <div class="grid sm:grid-cols-2 gap-4 w-full max-w-lg text-left bg-pearl/90 rounded-xl p-4 sm:p-5 border border-pearl-border">
+              <div class="flex items-start gap-3">
+                <i data-lucide="calendar" class="w-5 h-5 text-marsala shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-marsala-dark/60 font-medium">Data</p>
+                  <p class="font-serif text-lg font-semibold text-marsala-deeper" id="ceremony-date-text">15 de janeiro de 2027</p>
+                  <p class="text-xs text-marsala-dark/70">Sexta-feira (15/01/2027)</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <i data-lucide="clock" class="w-5 h-5 text-marsala shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-marsala-dark/60 font-medium">Horário</p>
+                  <p class="font-serif text-lg font-semibold text-marsala-deeper" id="ceremony-time-text">19h00</p>
+                  <p class="text-xs text-marsala-dark/70">Pontualmente</p>
+                </div>
+              </div>
+              <div class="sm:col-span-2 flex items-start gap-3 pt-2 border-t border-pearl-border/80">
+                <i data-lucide="map-pin" class="w-5 h-5 text-marsala shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-marsala-dark/60 font-medium">Local</p>
+                  <p class="font-serif text-lg font-semibold text-marsala-deeper">Auditório da UNIVASF</p>
+                  <p class="text-xs text-marsala-dark/75 leading-relaxed" id="ceremony-address-text">
+                    Universidade Federal do Vale do São Francisco — Petrolina, Pernambuco
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botões funcionais -->
+            <div class="flex flex-col sm:flex-row gap-3 w-full max-w-lg mt-6">
+              <a id="ceremony-maps-btn" href="#" target="_blank" rel="noopener noreferrer"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-marsala text-pearl text-xs uppercase tracking-[0.16em] font-medium hover:bg-marsala-dark transition shadow-sm">
+                <i data-lucide="map" class="w-4 h-4"></i>
+                Abrir no Google Maps
+              </a>
+              <button type="button" onclick="addToCalendar('ceremony')"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-transparent border border-marsala text-marsala text-xs uppercase tracking-[0.16em] font-medium hover:bg-marsala-mist transition">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                Salvar na Agenda
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: RECEPÇÃO (PIZZARIA ALFORRIA) -->
+        <div class="reveal relative bg-white/80 rounded-2xl border border-marsala/20 p-6 sm:p-9 shadow-sm">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-12 h-12 rounded-full bg-marsala-mist text-marsala border border-marsala/30 flex items-center justify-center mb-4">
+              <i data-lucide="utensils" class="w-5 h-5"></i>
+            </div>
+            <p class="font-sans text-[10px] uppercase tracking-[0.3em] text-marsala-light font-semibold">Comemoração</p>
+            <h3 class="font-serif text-3xl sm:text-4xl text-marsala font-semibold mt-1">Recepção na Pizzaria Alforria</h3>
+            <p class="font-serif italic text-base sm:text-lg text-marsala-dark/80 mt-2 max-w-md">
+              Após a cerimônia de colação de grau, vamos brindar e comemorar esse momento especial juntos.
+            </p>
+
+            <div class="w-16 h-px bg-champagne/70 my-5"></div>
+
+            <!-- Detalhes editáveis via CONFIG -->
+            <div class="grid sm:grid-cols-2 gap-4 w-full max-w-lg text-left bg-pearl/90 rounded-xl p-4 sm:p-5 border border-pearl-border">
+              <div class="flex items-start gap-3">
+                <i data-lucide="calendar" class="w-5 h-5 text-marsala shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-marsala-dark/60 font-medium">Data</p>
+                  <p class="font-serif text-lg font-semibold text-marsala-deeper" id="reception-date-text">15 de janeiro de 2027</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <i data-lucide="clock" class="w-5 h-5 text-marsala shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-marsala-dark/60 font-medium">Horário</p>
+                  <p class="font-serif text-lg font-semibold text-marsala-deeper" id="reception-time-text">Logo após a colação</p>
+                </div>
+              </div>
+              <div class="sm:col-span-2 flex items-start gap-3 pt-2 border-t border-pearl-border/80">
+                <i data-lucide="map-pin" class="w-5 h-5 text-marsala shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-marsala-dark/60 font-medium">Local &amp; Endereço</p>
+                  <p class="font-serif text-lg font-semibold text-marsala-deeper">Pizzaria Alforria</p>
+                  <p class="text-xs text-marsala-dark/75 leading-relaxed" id="reception-address-text">
+                    Petrolina – PE (edite o endereço completo no bloco CONFIG do código)
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botões funcionais -->
+            <div class="flex flex-col sm:flex-row gap-3 w-full max-w-lg mt-6">
+              <a id="reception-maps-btn" href="#" target="_blank" rel="noopener noreferrer"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-marsala text-pearl text-xs uppercase tracking-[0.16em] font-medium hover:bg-marsala-dark transition shadow-sm">
+                <i data-lucide="map" class="w-4 h-4"></i>
+                Abrir no Google Maps
+              </a>
+              <button type="button" onclick="addToCalendar('reception')"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-transparent border border-marsala text-marsala text-xs uppercase tracking-[0.16em] font-medium hover:bg-marsala-mist transition">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                Salvar na Agenda
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================
+           5. CONFIRMAÇÃO DE PRESENÇA (RSVP WHATSAPP)
+      ============================= -->
+      <section class="px-6 py-12 sm:px-14 mt-4 bg-marsala text-pearl text-center reveal relative overflow-hidden">
+        <!-- Detalhe decorativo sutil -->
+        <div class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full border border-champagne/15"></div>
+        <div class="pointer-events-none absolute -bottom-16 -left-16 w-48 h-48 rounded-full border border-champagne/15"></div>
+
+        <div class="relative z-10 max-w-md mx-auto">
+          <i data-lucide="check-circle-2" class="w-7 h-7 text-champagne mx-auto mb-3"></i>
+          <p class="font-sans text-[10px] uppercase tracking-[0.35em] text-champagne font-medium">RSVP</p>
+          <h2 class="font-script text-4xl sm:text-5xl text-pearl mt-1">Confirme sua Presença</h2>
+          <p class="font-serif text-lg text-pearl/85 mt-3 leading-relaxed">
+            Sua presença tornará esse dia ainda mais inesquecível. Digite seu nome abaixo para confirmar pelo WhatsApp:
+          </p>
+
+          <form id="rsvp-form" class="mt-7 space-y-4">
+            <div class="text-left">
+              <label for="guest-name" class="block text-[10px] uppercase tracking-[0.2em] text-champagne mb-2 ml-1">
+                Seu Nome Completo
+              </label>
+              <input
+                type="text"
+                id="guest-name"
+                required
+                placeholder="Ex.: Maria Silva"
+                class="w-full px-4 py-3.5 rounded-xl bg-pearl text-marsala-deeper placeholder-marsala-dark/45 font-sans text-sm focus:outline-none focus:ring-2 focus:ring-champagne shadow-inner"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-pearl text-marsala font-semibold text-xs uppercase tracking-[0.2em] hover:bg-pearl-warm transition shadow-lg"
+            >
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              Confirmar pelo WhatsApp
+            </button>
+          </form>
+
+          <p id="rsvp-feedback" class="hidden text-xs text-champagne mt-3 font-medium"></p>
+        </div>
+      </section>
+
+      <!-- ============================
+           6. RODAPÉ ELEGANTE
+      ============================= -->
+      <footer class="px-6 py-9 text-center bg-pearl">
+        <p class="font-script text-3xl text-marsala">Vitória Nascimento Menezes</p>
+        <p class="font-sans text-[10px] uppercase tracking-[0.3em] text-marsala-dark/65 mt-1">
+          Odontologia &bull; Faculdade Soberana &bull; 15.01.2027
+        </p>
+        <button type="button" onclick="reopenEnvelope()" class="mt-5 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-marsala-light hover:text-marsala transition">
+          <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+          Ver capa novamente
+        </button>
+      </footer>
+
+      <!-- Barra inferior decorativa marsala -->
+      <div class="h-2.5 w-full bg-gradient-to-r from-marsala-dark via-marsala to-marsala-dark"></div>
+    </article>
+  </main>
+
+  <!-- =========================================================
+       CONFIGURAÇÕES FÁCEIS DE EDITAR + FUNCIONALIDADES
+  ========================================================== -->
+  <script>
+    /**
+     * =======================================================
+     * ÁREA DE EDIÇÃO RÁPIDA (ALTERE APENAS AQUI)
+     * =======================================================
+     */
+    const CONFIG = {
+      // Coloque o número do WhatsApp com código do país (55) + DDD + número (apenas dígitos)
+      whatsappNumber: '5574991333537',
+
+      // Nome do arquivo da foto salvo na mesma pasta deste index.html
+      photoFile: 'foto-vitoria.jpg',
+
+      // Nomes dos arquivos das duas fotos adicionais (na mesma pasta deste index.html)
+      childPhotoFile: 'foto-infantil.jpg',
+      currentGradPhotoFile: 'foto-formatura-atual.jpg',
+
+      // Dados da Colação de Grau
+      ceremony: {
+        title: 'Colação de Grau em Odontologia — Vitória Nascimento Menezes',
+        dateISOStart: '20270115T190000', // Formato YYYYMMDDTHHMMSS
+        dateISOEnd: '20270115T220000',
+        displayDate: '15 de janeiro de 2027',
+        displayTime: '19h00',
+        locationName: 'Auditório da UNIVASF',
+        address: 'Universidade Federal do Vale do São Francisco — Petrolina, Pernambuco',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Auditorio+UNIVASF+Petrolina+PE',
+        description: 'Formatura em Odontologia de Vitória Nascimento Menezes — Faculdade Soberana.'
+      },
+
+      // Dados da Recepção
+      reception: {
+        title: 'Recepção de Formatura — Vitória Nascimento Menezes',
+        dateISOStart: '20270115T213000', // Altere caso o horário mude
+        dateISOEnd: '20270116T003000',
+        displayDate: '15 de janeiro de 2027',
+        displayTime: 'Logo após a colação (ex.: 21h30)',
+        locationName: 'Pizzaria Alforria',
+        address: 'Petrolina – PE (adicione rua, número e bairro aqui)',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pizzaria+Alforria+Petrolina+PE',
+        description: 'Recepção após a colação de grau em Odontologia de Vitória Nascimento Menezes.'
+      }
+    };
+
+    /* Inicializa os ícones Lucide */
+    lucide.createIcons();
+
+    /* Aplica os dados do CONFIG na página */
+    document.getElementById('graduate-photo').src = CONFIG.photoFile;
+    document.getElementById('child-photo').src = CONFIG.childPhotoFile;
+    document.getElementById('current-grad-photo').src = CONFIG.currentGradPhotoFile;
+    document.getElementById('ceremony-date-text').textContent = CONFIG.ceremony.displayDate;
+    document.getElementById('ceremony-time-text').textContent = CONFIG.ceremony.displayTime;
+    document.getElementById('ceremony-address-text').textContent = CONFIG.ceremony.address;
+    document.getElementById('ceremony-maps-btn').href = CONFIG.ceremony.mapsUrl;
+
+    document.getElementById('reception-date-text').textContent = CONFIG.reception.displayDate;
+    document.getElementById('reception-time-text').textContent = CONFIG.reception.displayTime;
+    document.getElementById('reception-address-text').textContent = CONFIG.reception.address;
+    document.getElementById('reception-maps-btn').href = CONFIG.reception.mapsUrl;
+
+    /* Lógica de abrir / fechar o envelope */
+    const overlay = document.getElementById('envelope-overlay');
+    const envelope = document.getElementById('envelope');
+    const openBtn = document.getElementById('open-envelope-btn');
+
+    function openEnvelope() {
+      if (envelope.classList.contains('opening')) return;
+      envelope.classList.add('opening');
+      setTimeout(() => {
+        overlay.classList.add('opened');
+        document.body.style.overflowY = 'auto';
+        triggerReveal();
+      }, 950);
+    }
+
+    function reopenEnvelope() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      envelope.classList.remove('opening');
+      overlay.classList.remove('opened');
+      document.body.style.overflowY = 'hidden';
+    }
+
+    // Bloqueia scroll enquanto o envelope está fechado
+    document.body.style.overflowY = 'hidden';
+
+    envelope.addEventListener('click', openEnvelope);
+    openBtn.addEventListener('click', openEnvelope);
+    envelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') openEnvelope();
+    });
+
+    /* Animação suave ao rolar (Intersection Observer) */
+    const revealElements = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    function triggerReveal() {
+      revealElements.forEach((el) => observer.observe(el));
+    }
+
+    /* Contagem regressiva até 15/01/2027 às 19h00 (Horário de Brasília -03:00) */
+    const eventTimestamp = new Date('2027-01-15T19:00:00-03:00').getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = eventTimestamp - now;
+
+      if (diff <= 0) {
+        document.getElementById('countdown').innerHTML =
+          '<div class="col-span-4 font-serif italic text-xl text-marsala py-2">Chegou o grande dia!</div>';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    /* Função para adicionar evento ao Google Calendar */
+    function addToCalendar(type) {
+      const ev = CONFIG[type];
+      const baseUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE';
+      const params = new URLSearchParams({
+        text: ev.title,
+        dates: `${ev.dateISOStart}/${ev.dateISOEnd}`,
+        details: ev.description,
+        location: `${ev.locationName}, ${ev.address}`,
+        ctz: 'America/Recife'
+      });
+      window.open(`${baseUrl}&${params.toString()}`, '_blank', 'noopener,noreferrer');
+    }
+
+    /* Confirmação de Presença (RSVP) via WhatsApp */
+    document.getElementById('rsvp-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const guestName = document.getElementById('guest-name').value.trim();
+      const feedback = document.getElementById('rsvp-feedback');
+
+      if (!guestName) {
+        feedback.textContent = 'Por favor, digite seu nome antes de confirmar.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      const message = `Olá! Meu nome é ${guestName} e gostaria de confirmar minha presença na colação de grau de Vitória Nascimento Menezes.`;
+      const cleanNumber = CONFIG.whatsappNumber.replace(/\D/g, '');
+      const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+
+      feedback.textContent = 'Abrindo seu WhatsApp para enviar a confirmação...';
+      feedback.classList.remove('hidden');
+
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    });
+  </script>
+</body>
+</html>
